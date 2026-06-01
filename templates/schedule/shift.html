@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}班次管理 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h4><i class="bi bi-calendar-week"></i> 班次管理</h4>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">班次列表</h6></div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>班次名称</th>
+                            <th>上班时间</th>
+                            <th>下班时间</th>
+                            <th>容许迟到(分)</th>
+                            <th>容许早退(分)</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shift in shifts %}
+                        <tr>
+                            <td>{{ shift.name }}</td>
+                            <td>{{ shift.start_time.strftime('%H:%M') }}</td>
+                            <td>{{ shift.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ shift.late_minutes }}</td>
+                            <td>{{ shift.early_minutes }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('schedule.delete_shift', id=shift.id) }}" class="d-inline"
+                                      onsubmit="return confirm('确定删除该班次吗？')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">暂无班次</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">新建班次</h6></div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('schedule.add_shift') }}">
+                    <div class="mb-3">
+                        <label class="form-label">班次名称</label>
+                        <input type="text" class="form-control" name="name" placeholder="如：早班" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">上班时间</label>
+                            <input type="time" class="form-control" name="start_time" value="09:00" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">下班时间</label>
+                            <input type="time" class="form-control" name="end_time" value="18:00" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">容许迟到(分)</label>
+                            <input type="number" class="form-control" name="late_minutes" value="10">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">容许早退(分)</label>
+                            <input type="number" class="form-control" name="early_minutes" value="10">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">创建班次</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

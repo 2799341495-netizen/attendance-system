@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}请假审批 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h4><i class="bi bi-check-circle"></i> 请假审批</h4>
+        <div class="btn-group mb-3">
+            <a href="{{ url_for('leave.pending') }}" class="btn btn-{% if page == 'pending' %}primary{% else %}outline-primary{% endif %} btn-sm">待审批</a>
+            <a href="{{ url_for('leave.all_list') }}" class="btn btn-{% if page == 'all' %}primary{% else %}outline-primary{% endif %} btn-sm">全部记录</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>申请人</th>
+                            <th>部门</th>
+                            <th>类型</th>
+                            <th>开始</th>
+                            <th>结束</th>
+                            <th>天数</th>
+                            <th>事由</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in leaves %}
+                        <tr>
+                            <td>{{ leave.user.name }}</td>
+                            <td>{{ leave.user.department.name if leave.user.department else '--' }}</td>
+                            <td>{{ leave.type_label }}</td>
+                            <td>{{ leave.start_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ leave.end_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ leave.days }}</td>
+                            <td><small>{{ leave.reason or '--' }}</small></td>
+                            <td>
+                                {% if leave.status == 'pending' %}
+                                <span class="badge bg-warning">待审批</span>
+                                {% elif leave.status == 'approved' %}
+                                <span class="badge bg-success">已通过</span>
+                                {% else %}
+                                <span class="badge bg-danger">已拒绝</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if leave.status == 'pending' %}
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#approveModal{{ leave.id }}">
+                                    <i class="bi bi-check2-square"></i> 审批
+                                </button>
+                                {% else %}
+                                <small class="text-muted">{{ leave.approver.name if leave.approver else '' }}</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% if leave.status == 'pending' %}
+                        <div class="modal fade" id="approveModal{{ leave.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="POST" action="{{ url_for('leave.approve', id=leave.id) }}">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">审批 - {{ leave.user.name }}的请假申请</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>类型：</strong>{{ leave.type_label }}</p>
+                                            <p><strong>时间：</strong>{{ leave.start_date }} 至 {{ leave.end_date }}（{{ leave.days }}天）</p>
+                                            <p><strong>事由：</strong>{{ leave.reason or '无' }}</p>
+                                            <div class="mb-3">
+                                                <label class="form-label">审批意见</label>
+                                                <textarea class="form-control" name="comment" rows="2"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" name="action" value="reject" class="btn btn-danger">拒绝</button>
+                                            <button type="submit" name="action" value="approve" class="btn btn-success">通过</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% else %}
+                        <tr><td colspan="9" class="text-center text-muted py-4">暂无记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

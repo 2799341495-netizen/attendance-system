@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}加班申请 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-8 col-lg-6">
+        <h4><i class="bi bi-clock-history"></i> 加班申请</h4>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">加班日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" name="date" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">开始时间 <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="start_time" value="19:00" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">结束时间 <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="end_time" value="22:00" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">加班事由</label>
+                        <textarea class="form-control" name="reason" rows="3" placeholder="请填写加班原因"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">提交申请</button>
+                        <a href="{{ url_for('overtime.my_list') }}" class="btn btn-secondary">返回</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

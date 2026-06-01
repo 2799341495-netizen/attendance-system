@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}发布公告 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-8">
+        <h4><i class="bi bi-megaphone"></i> 发布公告</h4>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">公告标题 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="title" required placeholder="请输入公告标题">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">公告内容 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="content" rows="8" required placeholder="请输入公告内容"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">发布公告</button>
+                        <a href="{{ url_for('notice.announcements') }}" class="btn btn-secondary">返回</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

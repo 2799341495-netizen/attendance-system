@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}请假申请 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-8 col-lg-6">
+        <h4><i class="bi bi-calendar-minus"></i> 请假申请</h4>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">请假类型 <span class="text-danger">*</span></label>
+                        <select name="leave_type" class="form-select" required>
+                            <option value="personal">事假</option>
+                            <option value="sick">病假</option>
+                            <option value="annual">年假</option>
+                            <option value="compensatory">调休</option>
+                            <option value="marriage">婚假</option>
+                            <option value="maternity">产假</option>
+                        </select>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">开始日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="start_date" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">结束日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="end_date" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">请假事由</label>
+                        <textarea class="form-control" name="reason" rows="3" placeholder="请填写请假原因"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">提交申请</button>
+                        <a href="{{ url_for('leave.my_list') }}" class="btn btn-secondary">返回</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

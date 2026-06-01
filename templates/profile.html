@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}个人信息 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-6">
+        <h4><i class="bi bi-person"></i> 个人信息</h4>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-2">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <h5>{{ g.user.name }}</h5>
+                        <span class="badge bg-{% if g.user.role == 'admin' %}danger{% elif g.user.role == 'manager' %}primary{% else %}secondary{% endif %}">
+                            {% if g.user.role == 'admin' %}管理员{% elif g.user.role == 'manager' %}主管{% else %}员工{% endif %}
+                        </span>
+                    </div>
+
+                    <table class="table table-borderless">
+                        <tr><td class="text-muted" width="100">用户名</td><td>{{ g.user.username }}</td></tr>
+                        <tr><td class="text-muted">工号</td><td>{{ g.user.employee_id or '--' }}</td></tr>
+                        <tr><td class="text-muted">部门</td><td>{{ g.user.department.name if g.user.department else '未分配' }}</td></tr>
+                    </table>
+
+                    <div class="mb-3">
+                        <label class="form-label">手机</label>
+                        <input type="text" class="form-control" name="phone" value="{{ g.user.phone or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" name="email" value="{{ g.user.email or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">修改密码（留空则不修改）</label>
+                        <input type="password" class="form-control" name="new_password" placeholder="新密码">
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

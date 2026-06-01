@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}首页 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h4>你好，{{ g.user.name }}！</h4>
+        <p class="text-muted">{{ today.strftime('%Y年%m月%d日') }} {% if today.weekday() == 0 %}星期一{% elif today.weekday() == 1 %}星期二{% elif today.weekday() == 2 %}星期三{% elif today.weekday() == 3 %}星期四{% elif today.weekday() == 4 %}星期五{% elif today.weekday() == 5 %}星期六{% else %}星期日{% endif %}</p>
+    </div>
+</div>
+
+<!-- 今日打卡状态 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">今日打卡</h5>
+                        {% if today_record %}
+                        <span class="badge bg-{% if today_record.status == 'normal' %}success{% elif today_record.status == 'late' %}warning{% elif today_record.status == 'early_leave' %}info{% elif today_record.status == 'fieldwork' %}primary{% else %}secondary{% endif %}">
+                            {% if today_record.status == 'normal' %}正常{% elif today_record.status == 'late' %}迟到{% elif today_record.status == 'early_leave' %}早退{% elif today_record.status == 'fieldwork' %}外勤{% else %}缺卡{% endif %}
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary">未打卡</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('attendance.clock') }}" class="btn btn-primary">
+                        <i class="bi bi-clock"></i> 去打卡
+                    </a>
+                </div>
+                {% if today_record %}
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <small class="text-muted">上班打卡</small>
+                        <div class="fw-bold">{{ today_record.clock_in.strftime('%H:%M') if today_record.clock_in else '--' }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">下班打卡</small>
+                        <div class="fw-bold">{{ today_record.clock_out.strftime('%H:%M') if today_record.clock_out else '--' }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 本月统计 -->
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-success">{{ normal_count }}</div>
+                <div class="text-muted small">正常出勤</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-warning">{{ late_count }}</div>
+                <div class="text-muted small">迟到</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-info">{{ leave_count }}</div>
+                <div class="text-muted small">请假(天)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-primary">{{ overtime_count }}</div>
+                <div class="text-muted small">加班(次)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快捷操作 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5>快捷操作</h5>
+    </div>
+    <div class="col-4 col-md-2 mb-2">
+        <a href="{{ url_for('attendance.clock') }}" class="card border-0 shadow-sm text-decoration-none text-center py-3">
+            <i class="bi bi-clock text-primary" style="font-size:2rem"></i>
+            <div class="small text-dark mt-1">打卡</div>
+        </a>
+    </div>
+    <div class="col-4 col-md-2 mb-2">
+        <a href="{{ url_for('leave.apply') }}" class="card border-0 shadow-sm text-decoration-none text-center py-3">
+            <i class="bi bi-calendar-minus text-success" style="font-size:2rem"></i>
+            <div class="small text-dark mt-1">请假</div>
+        </a>
+    </div>
+    <div class="col-4 col-md-2 mb-2">
+        <a href="{{ url_for('overtime.apply') }}" class="card border-0 shadow-sm text-decoration-none text-center py-3">
+            <i class="bi bi-clock-history text-warning" style="font-size:2rem"></i>
+            <div class="small text-dark mt-1">加班</div>
+        </a>
+    </div>
+    <div class="col-4 col-md-2 mb-2">
+        <a href="{{ url_for('report.personal') }}" class="card border-0 shadow-sm text-decoration-none text-center py-3">
+            <i class="bi bi-bar-chart text-info" style="font-size:2rem"></i>
+            <div class="small text-dark mt-1">报表</div>
+        </a>
+    </div>
+    <div class="col-4 col-md-2 mb-2">
+        <a href="{{ url_for('attendance.records') }}" class="card border-0 shadow-sm text-decoration-none text-center py-3">
+            <i class="bi bi-list-ul text-secondary" style="font-size:2rem"></i>
+            <div class="small text-dark mt-1">记录</div>
+        </a>
+    </div>
+    <div class="col-4 col-md-2 mb-2">
+        <a href="{{ url_for('notice.announcements') }}" class="card border-0 shadow-sm text-decoration-none text-center py-3">
+            <i class="bi bi-megaphone text-danger" style="font-size:2rem"></i>
+            <div class="small text-dark mt-1">公告</div>
+        </a>
+    </div>
+</div>
+
+{% if g.user.is_manager %}
+<!-- 审批提醒 -->
+{% if pending_leaves > 0 or pending_overtimes > 0 %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-warning d-flex align-items-center">
+            <i class="bi bi-bell me-2"></i>
+            <div>
+                待审批：
+                {% if pending_leaves > 0 %}<a href="{{ url_for('leave.pending') }}">请假 {{ pending_leaves }} 条</a>{% endif %}
+                {% if pending_overtimes > 0 %}，<a href="{{ url_for('overtime.pending') }}">加班 {{ pending_overtimes }} 条</a>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- 最新公告 -->
+{% if announcements %}
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-megaphone"></i> 最新公告</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for ann in announcements %}
+                <a href="{{ url_for('notice.detail', id=ann.id) }}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mb-1">{{ ann.title }}</h6>
+                        <small class="text-muted">{{ ann.created_at.strftime('%m-%d') }}</small>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

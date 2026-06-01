@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}员工管理 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4><i class="bi bi-people"></i> 员工管理</h4>
+        <a href="{{ url_for('employee.add') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 添加员工
+        </a>
+    </div>
+</div>
+
+<!-- 筛选 -->
+<div class="row mb-3">
+    <div class="col-12">
+        <form class="row g-2" method="GET">
+            <div class="col-auto">
+                <select name="dept_id" class="form-select form-select-sm">
+                    <option value="">全部部门</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if dept_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <input type="text" name="keyword" class="form-control form-control-sm" placeholder="搜索姓名/工号/手机" value="{{ keyword }}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> 搜索</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>工号</th>
+                            <th>姓名</th>
+                            <th>部门</th>
+                            <th>角色</th>
+                            <th>手机</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employees %}
+                        <tr>
+                            <td>{{ emp.employee_id or '--' }}</td>
+                            <td>{{ emp.name }}</td>
+                            <td>{{ emp.department.name if emp.department else '未分配' }}</td>
+                            <td>
+                                {% if emp.role == 'admin' %}
+                                <span class="badge bg-danger">管理员</span>
+                                {% elif emp.role == 'manager' %}
+                                <span class="badge bg-primary">主管</span>
+                                {% else %}
+                                <span class="badge bg-secondary">员工</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ emp.phone or '--' }}</td>
+                            <td>
+                                {% if emp.is_active %}
+                                <span class="badge bg-success">在职</span>
+                                {% else %}
+                                <span class="badge bg-secondary">禁用</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('employee.edit', id=emp.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('employee.toggle', id=emp.id) }}" class="btn btn-sm btn-outline-{% if emp.is_active %}warning{% else %}success{% endif %}">
+                                    {% if emp.is_active %}<i class="bi bi-person-dash"></i>{% else %}<i class="bi bi-person-check"></i>{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">暂无员工</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

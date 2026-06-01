@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}个人报表 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h4><i class="bi bi-bar-chart"></i> 个人考勤报表</h4>
+    </div>
+</div>
+
+<!-- 月份选择 -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="btn-group">
+            <a href="{{ url_for('report.personal', year=year, month=month-1 if month>1 else 12) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-left"></i></a>
+            <span class="btn btn-outline-secondary btn-sm disabled">{{ year }}年{{ month }}月</span>
+            <a href="{{ url_for('report.personal', year=year if month<12 else year+1, month=month+1 if month<12 else 1) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-right"></i></a>
+        </div>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-success">{{ stats.normal }}</div>
+                <div class="text-muted small">正常出勤</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-warning">{{ stats.late }}</div>
+                <div class="text-muted small">迟到</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-info">{{ stats.leave_days }}</div>
+                <div class="text-muted small">请假(天)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-primary">{{ stats.overtime_hours }}</div>
+                <div class="text-muted small">加班(小时)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-danger">{{ stats.early_leave }}</div>
+                <div class="text-muted small">早退</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-secondary">{{ stats.absent }}</div>
+                <div class="text-muted small">缺卡</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number" style="color:#6f42c1">{{ stats.fieldwork }}</div>
+                <div class="text-muted small">外勤</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <div class="stat-number text-dark">{{ stats.total_days }}</div>
+                <div class="text-muted small">总记录</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 图表 -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">考勤分布</h6></div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h6 class="mb-0">考勤详情</h6></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><td>总出勤天数</td><td class="text-end fw-bold">{{ stats.total_days }}</td></tr>
+                    <tr><td>正常出勤</td><td class="text-end text-success fw-bold">{{ stats.normal }}</td></tr>
+                    <tr><td>迟到次数</td><td class="text-end text-warning fw-bold">{{ stats.late }}</td></tr>
+                    <tr><td>早退次数</td><td class="text-end text-info fw-bold">{{ stats.early_leave }}</td></tr>
+                    <tr><td>缺卡次数</td><td class="text-end text-secondary fw-bold">{{ stats.absent }}</td></tr>
+                    <tr><td>外勤次数</td><td class="text-end fw-bold" style="color:#6f42c1">{{ stats.fieldwork }}</td></tr>
+                    <tr><td>请假天数</td><td class="text-end text-info fw-bold">{{ stats.leave_days }}</td></tr>
+                    <tr><td>加班小时</td><td class="text-end text-primary fw-bold">{{ stats.overtime_hours }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const data = {{ chart_data|safe }};
+new Chart(document.getElementById('attendanceChart'), {
+    type: 'doughnut',
+    data: {
+        labels: data.labels,
+        datasets: [{
+            data: data.data,
+            backgroundColor: ['#198754', '#ffc107', '#0dcaf0', '#6c757d', '#6f42c1']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+{% endblock %}

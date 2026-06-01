@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}登录 - 考勤系统{% endblock %}
+
+{% block public_content %}
+<div class="login-page">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <i class="bi bi-calendar-check login-icon"></i>
+            <h2>企业考勤系统</h2>
+            <p class="text-muted">智能考勤 · 高效管理</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">用户名</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" name="username" placeholder="请输入用户名" required autofocus>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">密码</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">登 录</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

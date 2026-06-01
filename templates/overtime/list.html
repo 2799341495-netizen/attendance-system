@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}加班记录 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4><i class="bi bi-clock-history"></i> {% if is_admin %}加班审批{% else %}我的加班{% endif %}</h4>
+        {% if not is_admin %}
+        <a href="{{ url_for('overtime.apply') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 申请加班
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_admin %}
+<div class="btn-group mb-3">
+    <a href="{{ url_for('overtime.pending') }}" class="btn btn-{% if page == 'pending' %}primary{% else %}outline-primary{% endif %} btn-sm">待审批</a>
+    <a href="{{ url_for('overtime.all_list') }}" class="btn btn-{% if page == 'all' %}primary{% else %}outline-primary{% endif %} btn-sm">全部记录</a>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            {% if is_admin %}<th>申请人</th>{% endif %}
+                            <th>日期</th>
+                            <th>开始</th>
+                            <th>结束</th>
+                            <th>时长</th>
+                            <th>事由</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            {% if is_admin %}<td>{{ record.user.name }}</td>{% endif %}
+                            <td>{{ record.date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ record.start_time.strftime('%H:%M') }}</td>
+                            <td>{{ record.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ record.hours }}h</td>
+                            <td><small>{{ record.reason or '--' }}</small></td>
+                            <td>
+                                {% if record.status == 'pending' %}
+                                <span class="badge bg-warning">待审批</span>
+                                {% elif record.status == 'approved' %}
+                                <span class="badge bg-success">已通过</span>
+                                {% else %}
+                                <span class="badge bg-danger">已拒绝</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if is_admin and record.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('overtime.approve', id=record.id) }}" class="d-inline">
+                                    <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check"></i>
+                                    </button>
+                                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </form>
+                                {% elif record.approver %}
+                                <small class="text-muted">{{ record.approver.name }}</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="{{ 8 if is_admin else 7 }}" class="text-center text-muted py-4">暂无记录</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

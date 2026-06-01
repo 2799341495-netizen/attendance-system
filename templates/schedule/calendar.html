@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}排班管理 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h4><i class="bi bi-calendar3"></i> 排班管理</h4>
+    </div>
+</div>
+
+<!-- 筛选 -->
+<div class="row mb-3">
+    <div class="col-12">
+        <form class="row g-2 align-items-center" method="GET">
+            <div class="col-auto">
+                <select name="user_id" class="form-select form-select-sm">
+                    {% for u in users %}
+                    <option value="{{ u.id }}" {% if user_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <div class="btn-group">
+                    <a href="{{ url_for('schedule.calendar', user_id=user_id, year=year, month=month-1 if month>1 else 12) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-left"></i></a>
+                    <span class="btn btn-outline-secondary btn-sm disabled">{{ year }}年{{ month }}月</span>
+                    <a href="{{ url_for('schedule.calendar', user_id=user_id, year=year if month<12 else year+1, month=month+1 if month<12 else 1) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary btn-sm">查看</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 日历 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-2">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0 text-center">
+                        <thead class="table-light">
+                            <tr>
+                                <th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set first_weekday = start.weekday() %}
+                            {% set days_in_month = (end - start).days + 1 %}
+                            {% set ns = namespace(day=1, started=false) %}
+                            {% for week in range(6) %}
+                            {% if ns.day <= days_in_month %}
+                            <tr>
+                                {% for dow in range(7) %}
+                                {% if week == 0 and dow < first_weekday %}
+                                <td class="bg-light"></td>
+                                {% elif ns.day <= days_in_month %}
+                                {% set current_date = start.replace(day=ns.day) %}
+                                <td class="{% if dow >= 5 %}table-secondary{% endif %}">
+                                    <div class="small fw-bold">{{ ns.day }}</div>
+                                    {% if current_date in schedule_map %}
+                                    <span class="badge bg-primary" style="font-size:0.65rem">
+                                        {{ schedule_map[current_date].shift.name }}
+                                    </span>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-outline-secondary p-0" style="font-size:0.65rem"
+                                            data-bs-toggle="modal" data-bs-target="#assignModal"
+                                            data-date="{{ current_date.strftime('%Y-%m-%d') }}">+</button>
+                                    {% endif %}
+                                </td>
+                                {% set ns.day = ns.day + 1 %}
+                                {% else %}
+                                <td class="bg-light"></td>
+                                {% endif %}
+                                {% endfor %}
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 排班弹窗 -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('schedule.assign') }}">
+                <input type="hidden" name="user_id" value="{{ user_id }}">
+                <input type="hidden" name="date" id="assignDate">
+                <div class="modal-header">
+                    <h5 class="modal-title">排班</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">日期：<span id="assignDateDisplay"></span></label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">选择班次</label>
+                        <select name="shift_id" class="form-select" required>
+                            {% for shift in shifts %}
+                            <option value="{{ shift.id }}">{{ shift.name }}（{{ shift.start_time.strftime('%H:%M') }}-{{ shift.end_time.strftime('%H:%M') }}）</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-sm">确定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const assignModal = document.getElementById('assignModal');
+assignModal.addEventListener('show.bs.modal', event => {
+    const date = event.relatedTarget.getAttribute('data-date');
+    document.getElementById('assignDate').value = date;
+    document.getElementById('assignDateDisplay').textContent = date;
+});
+</script>
+{% endblock %}

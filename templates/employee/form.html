@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑' if employee else '添加' }}员工 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-8 col-lg-6">
+        <h4><i class="bi bi-person-plus"></i> {{ '编辑' if employee else '添加' }}员工</h4>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" value="{{ employee.username if employee else '' }}" {% if employee %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" value="{{ employee.name if employee else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">工号</label>
+                        <input type="text" class="form-control" name="employee_id" value="{{ employee.employee_id if employee else '' }}" {% if employee %}disabled{% endif %}>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">手机</label>
+                            <input type="text" class="form-control" name="phone" value="{{ employee.phone if employee else '' }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" class="form-control" name="email" value="{{ employee.email if employee else '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">部门</label>
+                        <select name="department_id" class="form-select">
+                            <option value="">请选择</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if employee and employee.department_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">角色</label>
+                        <select name="role" class="form-select">
+                            <option value="employee" {% if employee and employee.role == 'employee' %}selected{% endif %}>普通员工</option>
+                            <option value="manager" {% if employee and employee.role == 'manager' %}selected{% endif %}>部门主管</option>
+                            <option value="admin" {% if employee and employee.role == 'admin' %}selected{% endif %}>管理员</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">密码 {% if employee %}(留空则不修改){% else %}(默认123456){% endif %}</label>
+                        <input type="password" class="form-control" name="password" {% if not employee %}value="123456"{% endif %}>
+                    </div>
+                    {% if employee %}
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" name="is_active" id="isActive" {% if employee.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="isActive">启用</label>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">保存</button>
+                        <a href="{{ url_for('employee.list_employees') }}" class="btn btn-secondary">返回</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

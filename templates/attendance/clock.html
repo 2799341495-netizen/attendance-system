@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}打卡 - 考勤系统{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h4><i class="bi bi-clock"></i> 考勤打卡</h4>
+        <p class="text-muted">{{ today.strftime('%Y年%m月%d日') }}</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <!-- 当前时间 -->
+                <div id="current-time" class="display-4 fw-bold text-primary mb-2"></div>
+                <p class="text-muted mb-4">
+                    {% if shift %}
+                    排班：{{ shift.name }}（{{ shift.start_time.strftime('%H:%M') }} - {{ shift.end_time.strftime('%H:%M') }}）
+                    {% else %}
+                    标准工时：09:00 - 18:00
+                    {% endif %}
+                </p>
+
+                {% if record %}
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted">上班时间</small>
+                            <div class="fs-4 fw-bold text-success">
+                                {{ record.clock_in.strftime('%H:%M:%S') if record.clock_in else '--:--' }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted">下班时间</small>
+                            <div class="fs-4 fw-bold text-danger">
+                                {{ record.clock_out.strftime('%H:%M:%S') if record.clock_out else '--:--' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span class="badge bg-{% if record.status == 'normal' %}success{% elif record.status == 'late' %}warning{% elif record.status == 'early_leave' %}info{% elif record.status == 'fieldwork' %}primary{% else %}secondary{% endif %} fs-6">
+                        {% if record.status == 'normal' %}正常{% elif record.status == 'late' %}迟到{% elif record.status == 'early_leave' %}早退{% elif record.status == 'fieldwork' %}外勤{% else %}缺卡{% endif %}
+                    </span>
+                </div>
+                {% endif %}
+
+                <!-- 打卡按钮 -->
+                <form method="POST" id="clockForm">
+                    <input type="hidden" name="location" id="locationInput" value="">
+
+                    <div class="form-check mb-3 text-start">
+                        <input class="form-check-input" type="checkbox" name="is_fieldwork" id="fieldworkCheck">
+                        <label class="form-check-label" for="fieldworkCheck">外勤打卡</label>
+                    </div>
+                    <div id="fieldworkSection" class="mb-3" style="display:none">
+                        <input type="text" class="form-control" name="fieldwork_reason" placeholder="请输入外勤事由">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        {% if not record or not record.clock_in %}
+                        <button type="submit" name="action" value="clock_in" class="btn btn-success btn-lg clock-btn">
+                            <i class="bi bi-box-arrow-in-right"></i> 上班打卡
+                        </button>
+                        {% elif not record.clock_out %}
+                        <button type="submit" name="action" value="clock_out" class="btn btn-danger btn-lg clock-btn">
+                            <i class="bi bi-box-arrow-right"></i> 下班打卡
+                        </button>
+                        {% else %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> 今日打卡已完成
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 最近打卡记录 -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">本月打卡概览</h6>
+                <a href="{{ url_for('attendance.records') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr><th>日期</th><th>上班</th><th>下班</th><th>状态</th></tr>
+                        </thead>
+                        <tbody id="recentRecords"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 显示当前时间
+function updateTime() {
+    const now = new Date();
+    document.getElementById('current-time').textContent =
+        now.toLocaleTimeString('zh-CN', {hour12: false});
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+// 外勤打卡切换
+document.getElementById('fieldworkCheck')?.addEventListener('change', function() {
+    document.getElementById('fieldworkSection').style.display = this.checked ? 'block' : 'none';
+});
+
+// 获取定位
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+        pos => document.getElementById('locationInput').value =
+            `${pos.coords.latitude},${pos.coords.longitude}`,
+        () => document.getElementById('locationInput').value = '定位失败'
+    );
+}
+</script>
+{% endblock %}
