@@ -4,12 +4,12 @@ from datetime import datetime, date, time, timedelta
 import random
 
 with app.app_context():
+    db.create_all()
+
     # 如果数据库已有数据则跳过初始化
     if User.query.first() is not None:
         print('数据库已存在，跳过初始化')
         exit(0)
-
-    db.create_all()
 
     # 创建部门
     departments = [

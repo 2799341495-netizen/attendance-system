@@ -9,10 +9,7 @@ bp = Blueprint('department', __name__)
 @login_required
 def list_departments():
     departments = Department.query.all()
-    # 构建部门树
-    dept_map = {d.id: d for d in departments}
-    roots = [d for d in departments if d.parent_id is None]
-    return render_template('department/list.html', departments=departments, roots=roots, dept_map=dept_map)
+    return render_template('department/list.html', departments=departments)
 
 
 @bp.route('/add', methods=['GET', 'POST'])

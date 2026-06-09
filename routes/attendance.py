@@ -1,6 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, g, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash, g
 from models import db, AttendanceRecord, Shift, Schedule
 from utils.auth import login_required
+from config import Config
 from datetime import datetime, date, timedelta
 
 bp = Blueprint('attendance', __name__)
@@ -33,12 +34,13 @@ def clock():
             if is_fieldwork:
                 status = 'fieldwork'
             else:
-                # 判断迟到
-                work_start = '09:00'
+                work_start = Config.WORK_START_TIME
+                late_threshold = Config.LATE_THRESHOLD_MINUTES
                 if shift:
                     work_start = shift.start_time.strftime('%H:%M')
+                    late_threshold = shift.late_minutes
                 late_time = datetime.strptime(f'{today} {work_start}', '%Y-%m-%d %H:%M')
-                late_time += timedelta(minutes=10)
+                late_time += timedelta(minutes=late_threshold)
                 if now > late_time:
                     status = 'late'
 
@@ -76,11 +78,13 @@ def clock():
 
             # 判断早退
             if not record.is_fieldwork:
-                work_end = '18:00'
+                work_end = Config.WORK_END_TIME
+                early_threshold = Config.EARLY_THRESHOLD_MINUTES
                 if shift:
                     work_end = shift.end_time.strftime('%H:%M')
+                    early_threshold = shift.early_minutes
                 early_time = datetime.strptime(f'{today} {work_end}', '%Y-%m-%d %H:%M')
-                early_time -= timedelta(minutes=10)
+                early_time -= timedelta(minutes=early_threshold)
                 if now < early_time:
                     if record.status == 'normal':
                         record.status = 'early_leave'

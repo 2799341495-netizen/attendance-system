@@ -13,6 +13,7 @@ class Department(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.now)
 
     parent = db.relationship('Department', remote_side=[id], backref='children')
+    manager = db.relationship('User', foreign_keys=[manager_id])
     employees = db.relationship('User', back_populates='department', foreign_keys='User.department_id')
 
 

@@ -35,17 +35,7 @@
                                 {{ dept.name }}
                             </td>
                             <td>{{ dept.parent.name if dept.parent else '顶级部门' }}</td>
-                            <td>
-                                {% for user in [dept] %}
-                                    {% if dept.manager_id %}
-                                        {% for m in roots %}
-                                            {% if m.id == dept.manager_id %}{{ m.name }}{% endif %}
-                                        {% endfor %}
-                                    {% else %}
-                                    --
-                                    {% endif %}
-                                {% endfor %}
-                            </td>
+                            <td>{{ dept.manager.name if dept.manager else '--' }}</td>
                             <td>{{ dept.employees|length }}</td>
                             <td>
                                 <a href="{{ url_for('department.edit', id=dept.id) }}" class="btn btn-sm btn-outline-primary">
